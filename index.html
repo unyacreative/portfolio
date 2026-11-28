@@ -54,7 +54,6 @@ nav a.on:before,nav a.on:after{background:#f0cf8f}
 #lb button:hover{opacity:1}.x{top:12px;right:16px;font-size:26px!important}.ant{left:8px}.prox{right:8px}
 @media(max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}}@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}nav{justify-content:flex-start}}
 @media(max-width:700px){nav{padding:12px 16px;gap:16px}nav a{font-size:13px;padding:8px 16px}.home{padding-top:40px}.cards{gap:12px;margin-top:44px}.ct b{font-size:18px}.wrap{padding:0 10px}
-.row{flex-wrap:wrap}.row>.m{flex-basis:calc(50% - 2px)!important}.row>.reel{flex-basis:calc(50% - 2px)!important}
 .car{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory}.car .m{flex:0 0 80%!important;scroll-snap-align:start}
 .logo img{width:70%}#lb{padding:20px 40px}}
 #age-of-splendor .logo{aspect-ratio:auto;padding:36px 0}#age-of-splendor .logo img{width:30%;max-height:none}#myth-era .logo{aspect-ratio:auto;padding:70px 0}#myth-era .logo img{width:24%;max-height:none}</style></head><body>
@@ -78,6 +77,18 @@ nav a.on:before,nav a.on:after{background:#f0cf8f}
 </div></section>
 <div id="lb" hidden><button class="x" aria-label="Fechar">✕</button><button class="ant" aria-label="Anterior">‹</button><img alt=""><button class="prox" aria-label="Próxima">›</button></div>
 <script>
+// celular: refaz as faixas. Verticais/quadradas se agrupam (soma de proporção ~1,5 = 2 posts ou 3 stories);
+// horizontais (banners) ficam sozinhas na linha. Nada de peça vertical sozinha e gigante.
+if(innerWidth<700){document.querySelectorAll('.row:not(.car)').forEach(r=>{
+  const it=[...r.children];if(it.length<2)return;
+  const estr=it.filter(e=>ar(e)<=1.4),larg=it.filter(e=>ar(e)>1.4);
+  const g=[];let cur=[],soma=0;
+  estr.forEach(e=>{cur.push(e);soma+=ar(e);if(soma>=1.5){g.push(cur);cur=[];soma=0}});
+  if(cur.length){if(g.length)g[g.length-1].push(...cur);else g.push(cur)}
+  larg.forEach(e=>g.push([e]));
+  if(g.length<2)return;
+  g.forEach(grp=>{const n=document.createElement('div');n.className=r.className;grp.forEach(e=>n.appendChild(e));r.before(n)});r.remove()})}
+function ar(e){const m=(e.getAttribute('style')||'').match(/flex:\s*([0-9.]+)/);return m?parseFloat(m[1]):1}
 const abas=[...document.querySelectorAll('nav a')],secs=[...document.querySelectorAll('section')];
 const lb=document.getElementById('lb'),li=lb.querySelector('img');let lista=[],k=0;
 function mostra(id){
